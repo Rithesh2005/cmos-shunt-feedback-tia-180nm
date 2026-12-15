@@ -1,0 +1,32 @@
+// PDK-Free Spectre Testbench: Inverter-Based Shunt-Feedback TIA
+// Technology Target: 180 nm CMOS (VDD = 1.8 V, TT corner, 27 C)
+// Note: Replace generic nch_18/pch_18 models with your local foundry 1.8 V models (e.g., N_18_MM / P_18_MM).
+
+simulator lang=spectre
+global 0 vdd!
+
+parameters VDD=1.8 Rf=2.2k Cpd=500f Iin_ac=1 Iin_pulse=100u
+
+// Generic 180 nm behavioral MOS models (for standalone open-source verification)
+model nch_18 bsim3v3 type=n vth0=0.49 u0=420 tox=4.1e-9
+model pch_18 bsim3v3 type=p vth0=-0.53 u0=155 tox=4.1e-9
+
+// Power Supply
+V0 (vdd! 0) vsource dc=VDD
+
+// Input Photocurrent Source & Junction Capacitance (Cpd = 0.5 pF)
+I0 (0 vin) isource dc=0 mag=Iin_ac type=pulse val0=0 val1=Iin_pulse td=4n tr=50p tf=50p pw=1n per=2n
+C0 (vin 0) capacitor c=Cpd
+
+// Shunt-Feedback Resistor (Rf = 2.2 kOhm)
+R0 (vin vout) resistor r=Rf
+
+// Push-Pull CMOS Inverter Core (Wn = 16 um, Wp = 44 um, L = 180 nm)
+M1 (vout vin 0 0) nch_18 w=2u l=180n m=8
+M0 (vout vin vdd! vdd!) pch_18 w=2u l=180n m=22
+
+// Simulation Analyses (Q1 - Q4)
+dcOp dc
+ac ac start=100k stop=30G dec=50
+noise (vout 0) noise start=10k stop=10G dec=50 iprobe=I0
+tran tran stop=100n

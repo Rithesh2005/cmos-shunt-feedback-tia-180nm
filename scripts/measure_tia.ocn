@@ -1,0 +1,10 @@
+// Cadence OCEAN Measurement Script for Shunt-Feedback TIA (Phase 1)
+// Evaluates low-frequency transimpedance gain (dBOhm) and -3 dB bandwidth (Hz)
+
+selectResult('ac)
+zt_vf = VF("/vout")
+gain_db = ymax(dB20(zt_vf))
+bw_hz   = cross(dB20(zt_vf) (gain_db - 3.0) 1 "falling")
+
+printf("Low-Frequency Transimpedance Gain: %.2f dBOhm\n", gain_db)
+printf("-3 dB Bandwidth: %.3e Hz\n", bw_hz)
